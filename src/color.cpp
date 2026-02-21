@@ -175,7 +175,7 @@ int onTopDetectedThread() {
       case COLOR_RESET: {
         Brain.Screen.printAt(10, 110, "Top State: RESET");
         int currentTime = ColorSortTimer.time();
-        if (currentTime > colorTimer + 600) {
+        if (currentTime > colorTimer + 700) {
           // Resume normal direction
           ThirdStage.spin(thirdStageDefaultDir, 12000, voltageUnits::mV);
           topState = COLOR_IDLE;

@@ -235,7 +235,7 @@ void intakeBalls() {
   ThirdStage.spin(thirdStageDefaultDir, 100, percent);
   while (true) {
     if (OpticalBottom1.isNearObject() || OpticalBottom.isNearObject()) {
-      ZeroStage.spin(forward, 10, percent);
+      ZeroStage.spin(forward, 5, percent);
     } else {
       ZeroStage.spin(forward, 100, percent);
     }
@@ -254,7 +254,7 @@ void autonomousMain(void) {
   thread colorBottom = thread(onBottomDetectedThread); // responsible for opening / closing piston
   colorBottom.setPriority(15);
   colorTop.setPriority(14);
-
+  intakeBalls();
 
 }
 
@@ -325,14 +325,130 @@ void pid_tuning_mode(void) {
   pid_drive_test();
   pid_tune_task();
 }
+
+// // Task to periodically send test messages to worker robot
+// int sendTask() {
+//   // wait for link
+//   while( !serialManager.isLinked()) {
+//     this_thread::sleep_for(50);
+//   }
+//   uint8_t buffer[] = {0,1,2,3,4,5,6,7};
+//   // send demo message
+//   while(1) {
+//     serialManager.send(buffer, sizeof(buffer));
+//     buffer[0]++;
+//     this_thread::sleep_for(500);
+//   }
+//   return 0;
+// }
+
+// void serialManagerAutonTest() {
+//   // start demo task
+//   thread t1( sendTask );
+//   // show link status
+//   while(1) {
+//     Brain.Screen.printAt( 10, 50, true, "Link: %s", serialManager.isLinked() ? "ok" : "--" );
+//     // Allow other tasks to run
+//     this_thread::sleep_for(50);
+//   }
+// }
+
+// // callbacks only print to terminal
+// void receive_message( uint8_t *buffer, int32_t length ) {
+//   printf("receive_message: %ld bytes were recieved\n", length );
+//   for(int i=0;i<length;i++) {
+//     printf("%02X ", buffer[i] );
+//     printf("\n");
+//   }
+// }
+
+// void serialWorkerAutonTest() {
+//   // register callback
+//   serialWorker.received( receive_message );
+//   // show link status
+//   while(1) {
+//     Brain.Screen.printAt( 10, 50, true, "Link: %s", serialWorker.isLinked() ? "ok" : "--" );
+//     // Allow other tasks to run
+//     this_thread::sleep_for(50);
+//   }
+// }
+
+distance DistanceTopLeft = distance(PORT1);
+distance DistanceTopRight = distance(PORT2);
+distance DistanceBottomLeft = distance(PORT3);
+distance DistanceBottomRight = distance(PORT4);
+
+distance* distanceArr[4] = {
+  &DistanceTopLeft,
+  &DistanceTopRight,
+  &DistanceBottomLeft,
+  &DistanceBottomRight
+};
+void distanceTest() {
+  float distanceThreshold = 5.0;
+  while (true) {
+
+    // Clear the screen and set the cursor to the top left corner on each loop
+    Brain.Screen.clearScreen();
+    Brain.Screen.setCursor(1, 1);
+    if (DistanceBottomLeft.objectDistance(inches) < distanceThreshold && DistanceBottomRight.objectDistance(inches) < distanceThreshold && (DistanceTopLeft.objectDistance(inches) < distanceThreshold || DistanceTopRight.objectDistance(inches) < distanceThreshold)) {
+      printf("near wall");
+      Brain.Screen.print("Near Wall");
+      Brain.Screen.newLine();
+      // callback here
+    }
+
+    for (int i = 0; i < 4; i ++) {
+      distance* Dist = distanceArr[i];
+          
+      Brain.Screen.print("%d Found Object?: ", i);
+      Brain.Screen.print("%s", Dist->isObjectDetected() ? "TRUE" : "FALSE");
+      Brain.Screen.newLine();
+
+      if (Dist->isObjectDetected()) {
+        if (Dist->objectSize() == sizeType::large) {
+          Brain.Screen.print("Object: Large");
+        } else if (Dist->objectSize() == sizeType::medium) {
+          Brain.Screen.print("Object: Medium");
+        } else if (Dist->objectSize() == sizeType::small) {
+          Brain.Screen.print("Object: Small");
+        }
+
+        Brain.Screen.newLine();
+        Brain.Screen.print("Distance in Inches: ");
+        Brain.Screen.print("%.2f", Dist->objectDistance(inches));
+
+        Brain.Screen.newLine();
+        Brain.Screen.print("Object Velocity: ");
+        Brain.Screen.print("%.2f", Dist->objectVelocity());
+        Brain.Screen.newLine();
+
+      } else {
+        Brain.Screen.print("%d No Object Detected", i);
+        Brain.Screen.newLine();
+      }
+    }
+    // A brief delay to allow text to be printed without distortion or tearing
+    wait(0.2, seconds);
+  }  
+}
+
+
+
 //
 // Main will set up the competition functions and callbacks.
 //
+bool isManager = true;
+
 int main() {
   // Run the pre-autonomous function.
   pre_auton();
+  // printf("Distance Test");
+  // distanceTest();
 
-  // auto_Isolation();
+  // printf("Running program");
+  // if (isManager) serialManagerAutonTest();
+  // else serialWorkerAutonTest();
 
   // Set up callbacks for autonomous and driver control periods.
   // Competition.autonomous(autonomousMain);

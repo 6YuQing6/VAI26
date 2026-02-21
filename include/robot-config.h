@@ -41,6 +41,8 @@ extern digital_out Expansion;
 // // AI
 // extern gps GPSLeft;
 // extern gps GPSRight;
+// extern serial_link serialManager;
+// extern serial_link serialWorker;
 
 extern inertial InertialSensor;
 
