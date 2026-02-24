@@ -1,19 +1,14 @@
 #include "counter.h"
 
-BallCounter::BallCounter(int max) {
-  maxBalls = max;
+BallCounter::BallCounter() {
   ballCount = 0;
 }
 
 bool BallCounter::countBall() {
   lock.lock();
-  if (ballCount < maxBalls) {
-    ballCount++;
-    lock.unlock();
-    return true;
-  }
+  ballCount++;
   lock.unlock();
-  return false;
+  return true;
 }
 
 bool BallCounter::removeBall() {
