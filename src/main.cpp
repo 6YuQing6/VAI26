@@ -257,8 +257,11 @@ void outakeBallsTop(int balls) {
   }
 }
 
+
 bool firstAutoFlag = true;
 void autonomousMain(void) {
+
+
   // ..........................................................................
   // The first time we enter this function we will launch our Isolation routine
   // When the field goes disabled after the isolation period this task will die
@@ -275,6 +278,7 @@ void autonomousMain(void) {
 
 bool mbool = false;
 bool cbool = false;
+bool stopbool = false;
 // bool dbool = false;
 void usercontrol(void) {
   // thread colorTop = thread(onTopDetectedThread);
@@ -319,6 +323,12 @@ void usercontrol(void) {
       waitUntil(!Controller1.ButtonB.pressing());
     }
     ColorSort.set(cbool);
+    if (Controller1.ButtonX.pressing()) {
+      stopbool = !stopbool;
+      waitUntil(!Controller1.ButtonX.pressing());
+    }
+    Stopper.set(stopbool);
+
 
     // OpticalBottom.objectDetected(onBottomDetected);
     // OpticalTop.objectDetected(onTopDetected);

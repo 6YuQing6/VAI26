@@ -1,10 +1,10 @@
 {
 	"project": {
-		"name": "smallbot",
+		"name": "JAR-Template",
 		"slot": 3,
 		"description": "Empty V5 C++ Project",
 		"platform": "V5",
-		"creationDate": "Tue, 20 Jan 2026 22:07:47 GMT",
+		"creationDate": "Tue, 24 Feb 2026 23:50:51 GMT",
 		"language": "cpp",
 		"sdkVersion": "V5_20240802_15_00_00",
 		"cpp": {
@@ -12,7 +12,7 @@
 		}
 	},
 	"extension": {
-		"version": "0.8.2026011200",
+		"version": "0.8.2026020401",
 		"json": 1
 	}
 }

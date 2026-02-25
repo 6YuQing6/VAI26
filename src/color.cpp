@@ -18,11 +18,8 @@ int detectBallFromHue(int hue) {
 }
 
 void onCountBall() {
-  if (counter.countBall()) {
-    Brain.Screen.printAt(10, 160, "Ball added! Count: %d", counter.balls());
-  } else {
-    Brain.Screen.printAt(10, 160, "Count full (%d)", counter.balls());
-  }
+  counter.countBall();
+  Brain.Screen.printAt(10, 100, "Counter: %d", counter.balls());
 }
 
 
@@ -41,13 +38,12 @@ int onBottomDetectedThread() {
   OpticalBottom1.setLightPower(100, percent);
   OpticalBottom.setLight(ledState::on);
   OpticalBottom1.setLight(ledState::on);
+  OpticalBottom.objectDetected(onCountBall);
   // OpticalBottom1.objectLost(onCountBall);
   ColorSortTimer.reset();
-  bool ballPresentLastLoop = false;
   while (true) { 
-      bool ballPresentNow = OpticalBottom.isNearObject() || 
-                        OpticalBottom1.isNearObject();
-      if (ballPresentNow && !ballPresentLastLoop) {
+      if ( OpticalBottom.isNearObject() || 
+                        OpticalBottom1.isNearObject()) {
         int hue0 = OpticalBottom.hue();
         int hue1 = OpticalBottom1.hue();
         int avgHue = (hue0 + hue1) / 2;
@@ -81,12 +77,11 @@ int onBottomDetectedThread() {
           counter.removeBall();
           colorState = COLOR_EJECTING;
         } else {
-          counter.countBall();
+          // counter.countBall();
           colorState = COLOR_IDLE;
         }
         Brain.Screen.printAt(10, 100, "Counter: %d", counter.balls());
       } 
-    ballPresentLastLoop = ballPresentNow;
 
     switch (colorState) {
       case COLOR_IDLE: {

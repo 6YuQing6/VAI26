@@ -4,22 +4,20 @@ BallCounter::BallCounter() {
   ballCount = 0;
 }
 
-bool BallCounter::countBall() {
+void BallCounter::countBall() {
   lock.lock();
   ballCount++;
   lock.unlock();
-  return true;
+  return;
 }
 
-bool BallCounter::removeBall() {
+void BallCounter::removeBall() {
   lock.lock();
   if (ballCount > 0) {
     ballCount--;
     lock.unlock();
-    return true;
   }
   lock.unlock();
-  return false;
 }
 
 int BallCounter::balls() {

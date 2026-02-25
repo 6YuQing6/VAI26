@@ -8,7 +8,7 @@ private:
 
 public:
   BallCounter();
-  bool countBall();
-  bool removeBall();
+  void countBall();
+  void removeBall();
   int balls();
 };

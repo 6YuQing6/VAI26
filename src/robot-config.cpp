@@ -31,6 +31,7 @@ motor ZeroStage = motor(PORT2, ratio6_1, false); // forward up
 digital_out Matchloader = digital_out(Brain.ThreeWirePort.A);
 digital_out ColorSort = digital_out(Brain.ThreeWirePort.B);
 digital_out Expansion = digital_out(Brain.ThreeWirePort.C);
+digital_out Stopper = digital_out(Brain.ThreeWirePort.D);
 
 //Sensors
 optical OpticalTop = optical(PORT4);

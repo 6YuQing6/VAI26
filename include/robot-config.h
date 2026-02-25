@@ -37,6 +37,7 @@ extern optical OpticalBottom1;
 extern digital_out Matchloader;
 extern digital_out ColorSort;
 extern digital_out Expansion;
+extern digital_out Stopper;
 
 // // AI
 // extern gps GPSLeft;
