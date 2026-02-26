@@ -229,31 +229,40 @@ void auto_Interaction(void) {
 /*---------------------------------------------------------------------------*/
 
 // intakes until full
+// only bottom sort run
 void intakeBalls() {
-    // responsible for intaking balls correctly
-  FirstStage.spin(forward, 100, percent);
-  SecondStage.spin(forward, 100, percent);
-  ThirdStage.spin(thirdStageDefaultDir, 100, percent);
-  while (true) {
-    if (OpticalBottom1.isNearObject() || OpticalBottom.isNearObject()) {
-      ZeroStage.spin(forward, 5, percent);
-    } else {
-      ZeroStage.spin(forward, 100, percent);
-    }
+  Stopper.set(true);
+  if (OpticalBottom1.isNearObject() || OpticalBottom.isNearObject()) {
+    ZeroStage.spin(forward, 5, percent);
+  } else {
+    ZeroStage.spin(forward, 100, percent);
   }
+  // responsible for intaking balls correctly
+  FirstStage.spin(forward, 100, percent);
+  if (OpticalTop.isNearObject()) {
+    SecondStage.stop(coast);
+    ThirdStage.stop(coast);
+  } else {
+    SecondStage.spin(forward, 100, percent);
+    ThirdStage.spin(forward,100,percent);
+  }
+  
 }
 
 // sets piston blocking balls up and outakes until number of balls reached
-void outakeBallsTop(int balls) {
+// top sort and bottom sort run
+void outakeBallsTop(vex::directionType direction) {
+  Stopper.set(false);
+  if (OpticalBottom1.isNearObject() || OpticalBottom.isNearObject()) {
+    ZeroStage.spin(forward, 5, percent);
+  } else {
+    ZeroStage.spin(forward, 100, percent);
+  }
   FirstStage.spin(forward, 100, percent);
   SecondStage.spin(forward, 100, percent);
-  ThirdStage.spin(thirdStageDefaultDir, 100, percent);
-  while (true) {
-    if (OpticalBottom1.isNearObject() || OpticalBottom.isNearObject()) {
-      ZeroStage.spin(forward, 5, percent);
-    } else {
-      ZeroStage.spin(forward, 100, percent);
-    }
+  thirdStageDefaultDir = direction;
+  if (!thirdStageOverrideActive) {
+    ThirdStage.spin(thirdStageDefaultDir, 12000, voltageUnits::mV);
   }
 }
 
@@ -272,8 +281,19 @@ void autonomousMain(void) {
   thread colorBottom = thread(onBottomDetectedThread); // responsible for opening / closing piston
   colorBottom.setPriority(15);
   colorTop.setPriority(14);
-  intakeBalls();
-
+  while(true) {
+    if (Controller1.ButtonUp.pressing()) {
+      outakeBallsTop(forward);
+    } else if (Controller1.ButtonDown.pressing()) {
+      intakeBalls();
+    } else {
+      ZeroStage.stop(hold);
+      FirstStage.stop(hold);
+      SecondStage.stop(hold);
+      ThirdStage.stop(hold);
+      Stopper.set(true);
+    }
+  }
 }
 
 bool mbool = false;
@@ -281,35 +301,30 @@ bool cbool = false;
 bool stopbool = false;
 // bool dbool = false;
 void usercontrol(void) {
-  // thread colorTop = thread(onTopDetectedThread);
-  // thread colorBottom = thread(onBottomDetectedThread);
-  // colorBottom.setPriority(15);
-  // colorTop.setPriority(14);
+  thread colorTop = thread(onTopDetectedThread);
+  thread colorBottom = thread(onBottomDetectedThread);
+  colorBottom.setPriority(15);
+  colorTop.setPriority(14);
   // User control code here, inside the loop
   while (1) {
     if (Controller1.ButtonR1.pressing()) {
-      ZeroStage.spin(forward);
-      FirstStage.spin(forward);
-      if (OpticalBottom1.isNearObject() || OpticalBottom.isNearObject()) {
-        SecondStage.stop(brake);
-      } else {
-        SecondStage.spin(forward);
-      }
+      intakeBalls();
     } else if (Controller1.ButtonR2.pressing()) {
       ZeroStage.spin(reverse);
       FirstStage.spin(reverse);
       SecondStage.spin(reverse);
+      ThirdStage.spin(reverse);
+    } else if (Controller1.ButtonL1.pressing()) {
+      // outakes long goal
+      outakeBallsTop(forward);
+    } else if (Controller1.ButtonL2.pressing()) {
+      // outakes middle goal
+      outakeBallsTop(reverse);
     } else {
       FirstStage.stop(hold);
-    }
-    if (!thirdStageOverrideActive) {
-      if (Controller1.ButtonUp.pressing()) {
-        ThirdStage.spin(forward, 100, percent);
-      } else if (Controller1.ButtonDown.pressing()) {
-        ThirdStage.spin(reverse, 100, percent);
-      } else if (Controller1.ButtonLeft.pressing()) {
-        ThirdStage.stop(hold);
-      }
+      SecondStage.stop(hold);
+      ZeroStage.stop(hold);
+      ThirdStage.stop(hold);
     }
 
     if (Controller1.ButtonA.pressing()) {
@@ -318,16 +333,16 @@ void usercontrol(void) {
     }
     Matchloader.set(mbool);
 
-    if (Controller1.ButtonB.pressing()) {
-      cbool = !cbool;
-      waitUntil(!Controller1.ButtonB.pressing());
-    }
-    ColorSort.set(cbool);
-    if (Controller1.ButtonX.pressing()) {
-      stopbool = !stopbool;
-      waitUntil(!Controller1.ButtonX.pressing());
-    }
-    Stopper.set(stopbool);
+    // if (Controller1.ButtonB.pressing()) {
+    //   cbool = !cbool;
+    //   waitUntil(!Controller1.ButtonB.pressing());
+    // }
+    // ColorSort.set(cbool);
+    // if (Controller1.ButtonX.pressing()) {
+    //   stopbool = !stopbool;
+    //   waitUntil(!Controller1.ButtonX.pressing());
+    // }
+    // Stopper.set(stopbool);
 
 
     // OpticalBottom.objectDetected(onBottomDetected);
