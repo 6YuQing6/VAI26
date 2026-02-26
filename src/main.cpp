@@ -246,7 +246,14 @@ void intakeBalls() {
     SecondStage.spin(forward, 100, percent);
     ThirdStage.spin(forward,100,percent);
   }
-  
+}
+
+void outakeBallsBottom() {
+  ColorSort.set(false);
+  ZeroStage.spin(reverse, 100, percent);
+  FirstStage.spin(reverse, 100, percent);
+  SecondStage.spin(reverse, 100, percent);
+  ThirdStage.spin(reverse, 100, percent);
 }
 
 // sets piston blocking balls up and outakes until number of balls reached
@@ -310,15 +317,13 @@ void usercontrol(void) {
     if (Controller1.ButtonR1.pressing()) {
       intakeBalls();
     } else if (Controller1.ButtonR2.pressing()) {
-      ZeroStage.spin(reverse);
-      FirstStage.spin(reverse);
-      SecondStage.spin(reverse);
-      ThirdStage.spin(reverse);
+      // outakes middle goal bottom, no sort
+      outakeBallsBottom();
     } else if (Controller1.ButtonL1.pressing()) {
       // outakes long goal
       outakeBallsTop(forward);
     } else if (Controller1.ButtonL2.pressing()) {
-      // outakes middle goal
+      // outakes middle goal top
       outakeBallsTop(reverse);
     } else {
       FirstStage.stop(hold);
