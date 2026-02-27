@@ -372,20 +372,53 @@ void pid_tuning_mode(void) {
 }
 
 
-serial_link serialManager = serial_link(PORT7, "3134x1_manager", linkType::manager);
+serial_link serialManager = serial_link(PORT2, "3134x1", linkType::manager);
 // serial_link serialWorker = serial_link(PORT10, "3134x1_worker", linkType::worker);
+#define MAX_BALLS 10
+
+struct BallPosition {
+    float x;
+    float y;
+};
+
+struct RobotVisionData {
+    float robotX;
+    float robotY;
+    float robotZ;
+
+    uint8_t ballCount;  // how many are valid (0–MAX_BALLS)
+
+    BallPosition balls[MAX_BALLS];
+};
+
 
 // Task to periodically send test messages to worker robot
 int sendTask() {
+  RobotVisionData data;
+
+  // Fill robot position
+  data.robotX = 12.5;
+  data.robotY = 8.2;
+  data.robotZ = 0.0;
+
+  // Example: 2 balls detected
+  data.ballCount = 2;
+
+  data.balls[0].x = 100;
+  data.balls[0].y = 50;
+
+  data.balls[1].x = 200;
+  data.balls[1].y = 75;
   // wait for link
   while( !serialManager.isLinked()) {
     this_thread::sleep_for(50);
   }
-  uint8_t buffer[] = {0,1,2,3,4,5,6,7};
+  // uint8_t buffer[] = {0,1,2,3,4,5,6,7};
   // send demo message
   while(1) {
-    serialManager.send(buffer, sizeof(buffer));
-    buffer[0]++;
+    serialManager.send((uint8_t*)&data, sizeof(data));
+    // serialManager.send(buffer, sizeof(buffer));
+    // buffer[0]++;
     this_thread::sleep_for(500);
   }
   return 0;
@@ -394,8 +427,11 @@ int sendTask() {
 void serialManagerAutonTest() {
   // start demo task
   thread t1( sendTask );
+  printf("Manager Started\n");
+  printf("Link: %s\n", serialManager.isLinked() ? "ok" : "--" );
   // show link status
   while(1) {
+    Brain.Screen.printAt( 10, 30, true, "Link installed: %s", serialManager.installed() ? "ok" : "--" );
     Brain.Screen.printAt( 10, 50, true, "Link: %s", serialManager.isLinked() ? "ok" : "--" );
     // Allow other tasks to run
     this_thread::sleep_for(50);
@@ -496,8 +532,8 @@ int main() {
   // printf("Distance Test");
   // distanceTest();
 
-  // printf("Running program");
-  // if (isManager) serialManagerAutonTest();
+  printf("Running program\n");
+  serialManagerAutonTest();
   // else serialWorkerAutonTest();
 
   // Set up callbacks for autonomous and driver control periods.
