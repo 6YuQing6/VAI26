@@ -39,7 +39,6 @@ int onBottomDetectedThread() {
   OpticalBottom.setLight(ledState::on);
   OpticalBottom1.setLight(ledState::on);
   OpticalBottom.objectDetected(onCountBall);
-  // OpticalBottom1.objectLost(onCountBall);
   ColorSortTimer.reset();
   while (true) { 
       if ( OpticalBottom.isNearObject() || 
@@ -48,10 +47,6 @@ int onBottomDetectedThread() {
         int hue1 = OpticalBottom1.hue();
         int avgHue = (hue0 + hue1) / 2;
         Brain.Screen.clearScreen();
-        // Brain.Screen.printAt(10, 20, "Hue1: %d", hue0);
-        // Brain.Screen.printAt(10, 20, "Hue2: %d", hue1);
-        // Brain.Screen.printAt(10, 40, "Average Hue: %d", avgHue);
-
         int detected = BallUndefined;
 
         // Classify independently
@@ -77,7 +72,6 @@ int onBottomDetectedThread() {
           counter.removeBall();
           colorState = COLOR_EJECTING;
         } else {
-          // counter.countBall();
           colorState = COLOR_IDLE;
         }
         Brain.Screen.printAt(10, 100, "Counter: %d", counter.balls());
@@ -164,7 +158,6 @@ int onTopDetectedThread() {
           ThirdStage.spin(forward, 12000, voltageUnits::mV);
         }
         colorTimer = ColorSortTimer.time();
-        // counter.removeBall();
         topState = COLOR_RESET;
         break;
       }
@@ -186,74 +179,3 @@ int onTopDetectedThread() {
 
   return 0;
 }
-
-// // called when bottom optical *detects* a new object
-// void onBottomDetected() {
-//   // attempt to add a ball
-//   Brain.Screen.print("Bottom detected");
-//   int hue = OpticalBottom.hue();
-//   int detected = BallUndefined;
-
-//     // RED: 350–359 and 0–10
-//   if ((hue >= 300 && hue <= 359) ||
-//       (hue >= 0   && hue <= 50)) {
-//     detected = BallRed;
-//   }
-
-//   // BLUE: 210–240
-//   if (hue >= 160 && hue <= 250) {
-//     detected = BallBlue;
-//   }
-//   Brain.Screen.printAt(10, 90, "Detected hue: %d Color: %d", hue, detected);
-
-
-//   if (TEAMCOLOR != detected) {
-//     ColorSort.set(true);
-//     wait(500, msec);
-//   } else {
-//     if (counter.countBall()) {
-//       Brain.Screen.printAt(10, 50, "Ball added! Count: %d", counter.balls());
-//     } else {
-//       Brain.Screen.printAt(10, 50, "Count full (%d)", counter.balls());
-//     }
-//   }
-
-//   ColorSort.set(false);
-// }
-
-// // called when top optical *detects* a new object being sorted out
-// void onTopDetected() {
-//     // Brain.Screen.print("Top detected");
-
-//   int hue = OpticalTop.hue();
-//   // bool shouldSort = false;
-//   int detected = BallUndefined;
-
-//   if ((hue >= 300 && hue <= 359) ||
-//       (hue >= 0   && hue <= 50)) {
-//     // shouldSort = true;
-//     detected = BallRed;
-//   }
-//   // BLUE: 210–240
-//   if (hue >= 160 && hue <= 260) {
-//     detected = BallBlue;
-//   }
-  
-//   Brain.Screen.printAt(10, 90, "Detected hue: %d Color: %d", hue, detected);
-
-
-//   // Only eject if it's the wrong color and we're not already ejecting
-//   if (TEAMCOLOR != detected ) {
-//     ColorSortTimer.event([]() {
-//       // eject
-//       ThirdStage.spin(reverse, 12000, voltageUnits::mV);
-//       wait(500, msec);
-
-//       // restore normal behavior
-//       ThirdStage.spin(thirdStageDefaultDir, 12000, voltageUnits::mV);
-//     }, 100);
-//   } else {
-//     ThirdStage.spin(thirdStageDefaultDir, 12000, voltageUnits::mV);
-//   }
-// }
-
